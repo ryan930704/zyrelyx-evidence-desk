@@ -1,0 +1,17 @@
+{
+  "name": "evidence-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Multi-agent security questionnaire autopilot with verified citations (Cloudflare Pages + Workers AI)",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test test/pipeline.test.mjs",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name zyrelyx-evidence-desk"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}

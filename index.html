@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence Desk</title>
+<meta name="description" content="A multi-agent pipeline that answers security questionnaires from your own policy documents. Every answer carries a verbatim quote that a verifier agent has checked.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234338ca'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#answers">Skip to answers</a>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28"><rect width="32" height="32" rx="7" fill="#4338ca"/><path d="M9 16.5l4.5 4.5L23 11" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="name">Evidence Desk</span></div>
+    <nav aria-label="Page"><a href="#how">How it works</a><a href="#answers">Answers</a></nav>
+  </div>
+</header>
+
+<main>
+<section class="hero wrap">
+  <h1>Answer security questionnaires in minutes, with quotes a verifier has already checked.</h1>
+  <p class="lead">Six AI agents read your own policy documents, answer each question, then try to prove themselves wrong. Anything they cannot back with a verbatim quote is escalated to you instead of guessed.</p>
+  <div class="cta">
+    <button id="run" class="btn primary" type="button">Run the sample questionnaire</button>
+    <label class="toggle"><input id="outage" type="checkbox"> Simulate an AI outage <span class="hint">(shows the deterministic fallback)</span></label>
+  </div>
+  <p id="status" class="status" role="status" aria-live="polite">Ready. The sample is 8 questions from a fictional vendor review and 4 policy documents.</p>
+</section>
+
+<section class="wrap" aria-label="Pipeline">
+  <ol id="pipe" class="pipe">
+    <li data-a="planner"><b>Planner</b><span>splits and routes questions</span><i>0</i></li>
+    <li data-a="retriever"><b>Retriever</b><span>BM25 search tool</span><i>0</i></li>
+    <li data-a="answerer"><b>Answerer</b><span>drafts with citations</span><i>0</i></li>
+    <li data-a="verifier"><b>Verifier</b><span>quote and number checks</span><i>0</i></li>
+    <li data-a="auditor"><b>Auditor</b><span>second model, strict</span><i>0</i></li>
+    <li data-a="briefer"><b>Briefer</b><span>handoff note</span><i>0</i></li>
+  </ol>
+</section>
+
+<section class="wrap stats" id="stats" aria-label="Run summary" hidden></section>
+<section class="wrap" id="brief" hidden></section>
+
+<section class="wrap grid">
+  <div class="col-main" id="answers" tabindex="-1">
+    <div class="sec-head"><h2>Answers</h2><div class="actions"><button id="exp-md" class="btn small" type="button" disabled>Download answers (.md)</button><button id="exp-json" class="btn small" type="button" disabled>Download trace (.json)</button></div></div>
+    <div id="cards" class="cards"><p class="empty">Run the sample to watch the agents work. Each answer appears here as soon as it is verified.</p></div>
+  </div>
+  <aside class="col-side" aria-label="Agent trace">
+    <div class="sec-head"><h2>Agent trace</h2><select id="filter" aria-label="Filter trace by question"><option value="">All steps</option></select></div>
+    <ol id="trace" class="trace"><li class="empty">Every tool call, model call, check and retry is logged here live.</li></ol>
+  </aside>
+</section>
+
+<section class="wrap inputs">
+  <details id="inputs">
+    <summary>Use your own questions and documents</summary>
+    <div class="in-grid">
+      <label>Questions (one per line, up to 10)
+        <textarea id="q" rows="10" spellcheck="false"></textarea></label>
+      <label>Policy documents (start each with a line like <code># Security Policy</code>; paragraphs become citable passages)
+        <textarea id="docs" rows="10" spellcheck="false"></textarea></label>
+    </div>
+    <p class="note">Text is sent to the Worker for this run only and is not stored. Do not paste secrets.</p>
+    <button id="run2" class="btn" type="button">Run on my text</button>
+  </details>
+</section>
+
+<section class="wrap how" id="how">
+  <h2>How it works</h2>
+  <div class="how-grid">
+    <div><h3>Verify, do not trust</h3><p>The Answerer must copy a quote word for word. A deterministic checker confirms the quote exists in the cited passage and that every number in the answer appears in it. Failures go back to the Answerer with the reasons, once.</p></div>
+    <div><h3>A second opinion</h3><p>A different model family audits whether the quotes really justify the verdict. If it disagrees twice, the row is marked Needs review and shown with the best evidence instead of a confident guess.</p></div>
+    <div><h3>Honest gaps</h3><p>When the documents say nothing, the retrieval gate answers "Not covered" without spending a model call. A gap is useful information for a sales engineer.</p></div>
+    <div><h3>Fails safe</h3><p>Model failover, a call budget, JSON repair and a circuit breaker keep the run alive. If Workers AI is down or out of free quota, rows switch to an extractive fallback and are labeled as such.</p></div>
+  </div>
+  <p class="foot">Built with Cloudflare Pages Functions and Workers AI. Demo documents are fictional. Code by an AI coding agent (Claude) under human direction.</p>
+</section>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
